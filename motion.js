@@ -26,8 +26,14 @@ if(window.gsap && window.ScrollTrigger && window.Lenis){
  mm.add({desktop:'(min-width: 1000px) and (min-height: 740px)',all:'all'},ctx=>{
  const pin=ctx.conditions.desktop
  const tl=gsap.timeline({scrollTrigger:{trigger:'.guide',start:pin?'center center':'top 70%',end:pin?'+=130%':'bottom 65%',pin,scrub:.35}})
- tl.fromTo('.needle',{rotation:-64},{rotation:64,duration:3,ease:'none'},0)
+ const pointer=document.querySelector('.needle')
+ const angle={degrees:-64}
+ pointer.style.transformOrigin='0px 0px'
+ const draw=()=>pointer.setAttribute('transform','rotate('+angle.degrees+' 160 160)')
+ draw()
+ tl.to(angle,{degrees:64,duration:3,ease:'none',onUpdate:draw},0)
  if(pin)gsap.utils.toArray('.row').forEach((r,i)=>tl.to(r,{x:-18,duration:.45,yoyo:true,repeat:1},i+.05))
+ return ()=>{pointer.removeAttribute('transform');pointer.style.removeProperty('transform-origin')}
  })
  }
  const events=new AbortController(),opts={signal:events.signal}
